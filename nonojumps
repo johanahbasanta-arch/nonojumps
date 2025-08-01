@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Jumping Love</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      font-family: 'Arial', sans-serif;
+      background: linear-gradient(to top, #ffe6f0, #ccffcc);
+    }
+    canvas {
+      display: block;
+      margin: auto;
+      background: #fff0f5;
+      border: 3px solid #99ffcc;
+      box-shadow: 0 0 20px #ff80bf;
+    }
+    #message, #overlay, #intro {
+      position: absolute;
+      width: 100%;
+      text-align: center;
+      color: #cc0066;
+    }
+    #message {
+      top: 10%;
+      font-size: 18px;
+      padding: 20px;
+      white-space: pre-wrap;
+      display: none;
+      background: white;
+      border-radius: 12px;
+      max-width: 90%;
+      margin: auto;
+      text-align: justify;
+      line-height: 1.5;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    #overlay {
+      top: 40%;
+    }
+    #startButton {
+      font-size: 24px;
+      padding: 12px 24px;
+      background-color: #ff66aa;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    #intro {
+      top: 30%;
+      font-size: 32px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+<canvas id="game" width="400" height="600"></canvas>
+
+<div id="overlay">
+  <button id="startButton">Play</button>
+</div>
+
+<div id="intro">Ready?</div>
+<div id="message">
+Good morning baby and happy 3 months.
+
+I figured I would write you a message because I love writing these kind of messages and I hope you'll love receiving them too.
+
+Three months might not sound like much to some people but for me, it's been the most meaningful stretch of time. It finally felt like I live everyday with a complete purpose because these months were filled with you and your love. And if someone ever asked me what I love most about you, I'd say without a doubt. Your genuineness.
+
+You've always been real with me. You say what you feel, even when it's difficult. You show up as you are, and that's something that means so much more to me than just sweet words or big gestures. It's the way you understand me. You understand me in the deepest ways possible.
+
+And one thing I truly admire, something that never fails to surprise me, is how you always know what to say. I could be anxious, overwhelmed, silent, or even just having the worst day and somehow, you always find the right words. The way you comfort me, the way you listen, and the way you respond with so much presence and sincerity... it amazes me. 
+
+I wish I'll be able to give you that kind of comfort as well. I try to.
+
+So thank you. Thank you for being you. For your heart, your patience, your kindness, your words. You've given me more than I thought I could ever have and you keep giving just by being in my life. 
+
+You are the man of my dreams. The one I used to wonder if I'd ever meet. The one I didn't even know I was waiting for until you showed up and made everything make sense. I admire you so much in ways I probably haven't even said enough. You've taught me what it feels like to be cared for without conditions, to be seen without judgement, and to be loved without doubt. 
+
+I love every moment with you. Whether we’re watching movies, playing games, talking about life or nonsense, or just doing literally the most random things. You make everything feel lighter, funnier, and more meaningful without even trying. And I think that’s one of the reasons why I love you so deeply. Because every ordinary day becomes extraordinary just by having you in it.
+
+I know no relationship is perfect, and I know life will never stop throwing challenges our way but I wish for us to last through all of that. I want us to last not just because I love you, but because I love us, what we have. You're someone worth fighting for and growing through.
+
+If wishes count for anything then I wish for forever with you.
+
+And so here's to us, to these months, and many more ahead.
+
+I love you through it all.
+
+Forever your person. &lt;3
+</div>
+
+<script>
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+
+  const overlay = document.getElementById('overlay');
+  const startButton = document.getElementById('startButton');
+  const intro = document.getElementById('intro');
+  const message = document.getElementById('message');
+
+  let gravity = 0.5;
+  let jump = -8;
+  let score = 0;
+  let gameOver = false;
+  let gameStarted = false;
+
+  const player = {
+    x: 80,
+    y: 250,
+    width: 30,
+    height: 30,
+    velocity: 0
+  };
+
+  const obstacles = [];
+  const gap = 130;
+  const obstacleWidth = 50;
+  const interval = 120;
+  let frame = 0;
+
+  document.addEventListener('keydown', () => {
+    if (gameStarted && !gameOver) player.velocity = jump;
+  });
+
+  document.addEventListener('click', () => {
+    if (gameStarted && !gameOver) player.velocity = jump;
+  });
+
+  startButton.addEventListener('click', () => {
+    overlay.style.display = 'none';
+    intro.style.display = 'block';
+    let countdown = ["Ready?", "Get Set...", "Go!"];
+    let i = 0;
+    let interval = setInterval(() => {
+      if (i < countdown.length) {
+        intro.textContent = countdown[i++];
+      } else {
+        clearInterval(interval);
+        intro.style.display = 'none';
+        gameStarted = true;
+        update();
+      }
+    }, 1000);
+  });
+
+  function drawPlayer() {
+    const x = player.x;
+    const y = player.y;
+    const size = 15;
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(0, -size, -size, -size, -size, 0);
+    ctx.bezierCurveTo(-size, size, 0, size + 10, 0, size + 20);
+    ctx.bezierCurveTo(0, size + 10, size, size, size, 0);
+    ctx.bezierCurveTo(size, -size, 0, -size, 0, 0);
+    ctx.fillStyle = '#ff3399';
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function createObstacle() {
+    let topHeight = Math.floor(Math.random() * (canvas.height - gap - 100)) + 30;
+    obstacles.push({ x: canvas.width, top: topHeight });
+  }
+
+  function drawObstacles() {
+    ctx.fillStyle = '#99ffcc';
+    for (let i = 0; i < obstacles.length; i++) {
+      let obs = obstacles[i];
+      ctx.fillRect(obs.x, 0, obstacleWidth, obs.top);
+      ctx.fillRect(obs.x, obs.top + gap, obstacleWidth, canvas.height - obs.top - gap);
+
+      obs.x -= 2;
+
+      if (
+        player.x + player.width > obs.x &&
+        player.x < obs.x + obstacleWidth &&
+        (player.y < obs.top || player.y > obs.top + gap)
+      ) {
+        gameOver = true;
+      }
+
+      if (obs.x + obstacleWidth === player.x) {
+        score++;
+        if (score === 5) {
+          message.style.display = "block";
+        }
+      }
+    }
+  }
+
+  function drawScore() {
+    ctx.fillStyle = '#cc0066';
+    ctx.font = '20px Arial';
+    ctx.fillText("Score: " + score, 10, 30);
+  }
+
+  function update() {
+    if (gameOver) {
+      ctx.fillStyle = "#ff0066";
+      ctx.font = "30px Arial";
+      ctx.fillText("Game Over 💔", 100, canvas.height / 2);
+      return;
+    }
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    frame++;
+    if (frame % interval === 0) createObstacle();
+
+    player.velocity += gravity;
+    player.y += player.velocity;
+
+    if (player.y + player.height > canvas.height || player.y < 0) {
+      gameOver = true;
+    }
+
+    drawPlayer();
+    drawObstacles();
+    drawScore();
+
+    requestAnimationFrame(update);
+  }
+</script>
+</body>
+</html>
